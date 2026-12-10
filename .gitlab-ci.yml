@@ -1,0 +1,25 @@
+stages:
+  - lint
+  - test
+  - security
+
+lint:
+  stage: lint
+  image: python:3.11
+  script:
+    - pip install -e ".[dev]"
+    - ruff check .
+    - ruff format --check .
+
+test:
+  stage: test
+  image: python:3.11
+  script:
+    - pip install -e ".[dev]"
+    - pytest
+
+secrets:
+  stage: security
+  image: zricethezav/gitleaks:latest
+  script:
+    - gitleaks detect --source . --verbose
