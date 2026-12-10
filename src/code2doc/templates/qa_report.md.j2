@@ -1,0 +1,33 @@
+# QA Report
+
+> Generated: {{ generated_at.strftime('%Y-%m-%d %H:%M:%S') }}
+
+## Summary
+
+- **Layer**: {{ report.layer.value }}
+- **Passed**: {{ 'Yes' if report.passed else 'No' }}
+- **Iteration**: {{ report.iteration }}
+- **Total items**: {{ report.items | length }}
+- **Critical**: {{ report.items | selectattr('severity.value', 'equalto', 'critical') | list | length }}
+- **Major**: {{ report.items | selectattr('severity.value', 'equalto', 'major') | list | length }}
+- **Minor**: {{ report.items | selectattr('severity.value', 'equalto', 'minor') | list | length }}
+
+## Issues
+
+{% for item in report.items %}
+### {{ item.id }} [{{ item.severity.value | upper }}]
+
+- **Section**: {{ item.section }}
+- **Description**: {{ item.description }}
+{% if item.evidence %}
+- **Evidence**: {{ item.evidence }}
+{% endif %}
+{% if item.fix_hint %}
+- **Fix hint**: {{ item.fix_hint }}
+{% endif %}
+
+{% endfor %}
+
+{% if not report.items %}
+_No issues found._
+{% endif %}

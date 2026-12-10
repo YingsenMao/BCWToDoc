@@ -1,0 +1,57 @@
+# Sync Report
+
+> Generated: {{ generated_at.strftime('%Y-%m-%d %H:%M:%S') }}
+
+## Baseline
+
+- Date: {{ report.baseline.date }}
+- Backend SHA: {{ report.baseline.backend_sha[:8] if report.baseline.backend_sha else 'N/A' }}
+- Web SHA: {{ report.baseline.web_sha[:8] if report.baseline.web_sha else 'N/A' }}
+- Admin SHA: {{ report.baseline.admin_sha[:8] if report.baseline.admin_sha else 'N/A' }}
+- Migrate versions: {{ report.baseline.migrate_versions | join(', ') if report.baseline.migrate_versions else 'N/A' }}
+
+## Commit Counts
+
+{% for repo, count in report.commit_counts.items() %}
+- {{ repo }}: {{ count }}
+{% endfor %}
+
+## Feature Clusters ({{ report.clusters | length }})
+
+{% for cluster in report.clusters %}
+### {{ cluster.id }}: {{ cluster.title }}
+
+- Repo: {{ cluster.repo }}
+- Scope: {{ cluster.scope.value }}
+- Commits: {{ cluster.commits | length }}
+{% if cluster.apis %}
+- APIs: {{ cluster.apis | join(', ') }}
+{% endif %}
+{% if cluster.components %}
+- Components: {{ cluster.components | join(', ') }}
+{% endif %}
+{% endfor %}
+
+{% if report.reverted %}
+## Reverted Changes
+
+{% for sha in report.reverted %}
+- {{ sha }}
+{% endfor %}
+{% endif %}
+
+{% if report.pending_confirm %}
+## Pending Confirmation
+
+{% for item in report.pending_confirm %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+
+{% if report.high_risk %}
+## High Risk Items
+
+{% for item in report.high_risk %}
+- {{ item }}
+{% endfor %}
+{% endif %}

@@ -1,0 +1,41 @@
+# UI Change Report
+
+> Generated: {{ generated_at.strftime('%Y-%m-%d %H:%M:%S') }}
+
+## Summary
+
+- Total verdicts: {{ verdicts | length }}
+- UI changes detected: {{ verdicts | selectattr('is_ui_change') | list | length }}
+- No UI changes: {{ verdicts | rejectattr('is_ui_change') | list | length }}
+
+## Verdicts
+
+{% for verdict in verdicts %}
+### {{ verdict.cluster_id }}
+
+- **UI Change**: {{ 'Yes' if verdict.is_ui_change else 'No' }}
+- **Confidence**: {{ (verdict.confidence * 100) | round(1) }}%
+- **Model**: {{ verdict.model }}
+{% if verdict.affected_manual_sections %}
+- **Affected sections**: {{ verdict.affected_manual_sections | join(', ') }}
+{% endif %}
+
+{% if verdict.evidence %}
+#### Evidence
+
+{% for item in verdict.evidence %}
+- {{ item.file }} ({{ item.kind.value }}): {{ item.summary }}
+{% endfor %}
+{% endif %}
+
+{% if verdict.figure_evidence %}
+#### Figure Evidence
+
+{% for fig in verdict.figure_evidence %}
+- Route: {{ fig.route }}, Component: {{ fig.component }}, Commit: {{ fig.commit[:8] }}
+{% endfor %}
+{% endif %}
+
+---
+
+{% endfor %}
